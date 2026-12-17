@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Build outputs
+artifacts/
+cache/
+dist/
+
+# ZK setup files (large)
+*.ptau
+
+# Logs
+*.log
