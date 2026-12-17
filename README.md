@@ -1,0 +1,1 @@
+Système de vote électronique décentralisé, anonyme et vérifiable sur Ethereum, basé sur les ZK-SNARKs (Circom, snarkjs) et Solidity.
