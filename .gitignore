@@ -5,6 +5,7 @@ node_modules/
 .env
 .env.*
 !.env.example
+votons-*.json
 
 # Build outputs
 artifacts/
@@ -16,3 +17,11 @@ dist/
 
 # Logs
 *.log
+
+# LaTeX build files
+*.aux
+*.toc
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz

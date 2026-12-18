@@ -1,0 +1,7 @@
+Karamo Sylla, Bachirou Konaté, MICHEL SAGESSE KOLIE
+
+**Conception et développement d’un système de vote électronique décentralisé, anonyme et vérifiable sur Ethereum basé sur les preuves à divulgation nulle de connaissance (ZK-SNARKs) et Solidity (Design and Development of a Decentralized, Anonymous, and Verifiable E-Voting System on Ethereum Based on Zero-Knowledge Proofs (ZK-SNARKs) and Solidity)**
+
+Les systèmes de vote électronique peinent souvent à concilier l'intégrité vérifiable des élections avec une stricte confidentialité des électeurs. L’objectif de ce projet est de mettre en place un système de vote électronique décentralisé sur Ethereum dans lequel les électeurs éligibles sont enregistrés sur la blockchain via des empreintes cryptographiques (hashes) de pièces d'identité officielles. Les preuves à divulgation nulle de connaissance (ZK-SNARKs implémentées avec snarkjs) permettent aux électeurs de prouver leur éligibilité sans révéler leur identité. Les votes chiffrés sont soumis, vérifiés et dépouillés par un contrat intelligent en Solidity qui publie automatiquement les résultats à la clôture du scrutin, garantissant simultanément le respect du principe « une personne <> une voix », l'auditabilité de bout en bout et l'anonymat des électeurs.
+
+info à partager: le travail est à rendre (rapport et codes) avant le 25 décembre. La présentation des projets (étapes, choix, simulation, ...) aura lieu entre le 25 et le 31 décembre. Bon courage
