@@ -22,6 +22,7 @@ const MESSAGES = {
   FichierInvalide: "Ce fichier n'est pas le bon fichier Votons",
   FichierAutreElection: "Ce fichier vient d'une autre élection",
   MauvaiseCle: "Cette clé n'est pas celle que vous avez publiée",
+  PhotoInvalide: "Cette photo ne peut pas être lue. Essayez un fichier JPG ou PNG",
   // MetaMask
   MetaMaskAbsent: "MetaMask n'est pas installé dans ce navigateur. Il se trouve sur metamask.io",
   DemandeRefusee: "Vous avez refusé la demande dans MetaMask",

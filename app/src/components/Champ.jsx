@@ -1,7 +1,7 @@
 import { useId } from "react";
 
-// Un champ avec son nom, une aide et son erreur. `action` est un bouton placé à droite.
-export default function Champ({ nom, aide, erreur, adresse, action, ...reste }) {
+// Un champ avec son nom, une aide et son erreur. `avant` se place à gauche, `action` à droite.
+export default function Champ({ nom, aide, erreur, adresse, avant, action, ...reste }) {
   const id = useId();
   const details = [aide && `${id}-aide`, erreur && `${id}-erreur`].filter(Boolean).join(" ");
   return (
@@ -13,6 +13,7 @@ export default function Champ({ nom, aide, erreur, adresse, action, ...reste }) 
         </span>
       )}
       <div className="champ-ligne">
+        {avant}
         <input
           id={id}
           type="text"

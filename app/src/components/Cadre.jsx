@@ -1,6 +1,12 @@
 import { useEffect } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { DONNEES_FICTIVES, recommencer } from "../services/elections";
+import { oublierPhotos } from "../services/photos";
+
+function revenirAuDepart() {
+  oublierPhotos();
+  recommencer();
+}
 
 // Ce qui entoure toutes les pages : en-tête, contenu, pied de page.
 export default function Cadre() {
@@ -18,7 +24,7 @@ export default function Cadre() {
       {DONNEES_FICTIVES && (
         <p className="exemple">
           Version en construction : les élections et les votes sont des essais.
-          <button type="button" onClick={recommencer}>
+          <button type="button" onClick={revenirAuDepart}>
             Revenir au départ
           </button>
         </p>

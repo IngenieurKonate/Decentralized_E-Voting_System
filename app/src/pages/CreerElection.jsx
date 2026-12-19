@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import Bouton from "../components/Bouton";
 import Champ from "../components/Champ";
 import ChoixCompte from "../components/ChoixCompte";
+import ChoixPhoto from "../components/ChoixPhoto";
 import ComptePret from "../components/ComptePret";
 import SuiviTransaction from "../components/SuiviTransaction";
 import { useSession, utiliserCompte } from "../services/compte";
@@ -15,10 +16,12 @@ import {
   verifierSaisie,
   versParametres,
 } from "../services/formulaireElection";
+import { garderPhotos } from "../services/photos";
 import { useAction } from "../services/useAction";
 
 export default function CreerElection() {
   const [saisie, setSaisie] = useState(SAISIE_VIDE);
+  const [photos, setPhotos] = useState([]); // photos[i] : celle choisie pour le candidat i
   const [erreurs, setErreurs] = useState({});
   const { suivi, enCours, lancer } = useAction();
   const formulaire = useRef(null);
@@ -47,6 +50,15 @@ export default function CreerElection() {
     };
   }
 
+  function choisirPhoto(i, photo) {
+    setPhotos((avant) => Object.assign([...avant], { [i]: photo }));
+  }
+
+  function retirerCandidat(i) {
+    remplacer({ ...saisie, candidats: candidats.toSpliced(i, 1) });
+    setPhotos(photos.toSpliced(i, 1));
+  }
+
   async function envoyer(evenement) {
     evenement.preventDefault();
     const trouvees = verifierSaisie(saisie, compte, Date.now() / 1000);
@@ -56,8 +68,11 @@ export default function CreerElection() {
       setTimeout(() => formulaire.current?.querySelector('[aria-invalid="true"]')?.focus());
       return;
     }
-    const reponse = await lancer(() => creerElection(versParametres(saisie)));
-    if (reponse) naviguer(`/elections/${reponse.id}/admin`);
+    const parametres = versParametres(saisie);
+    const reponse = await lancer(() => creerElection(parametres));
+    if (!reponse) return;
+    garderPhotos(parametres.candidats, photos);
+    naviguer(`/elections/${reponse.id}/admin`);
   }
 
   const { candidats, scrutateurs } = saisie;
@@ -72,7 +87,10 @@ export default function CreerElection() {
       <div className="titre-ligne">
         <h1>Créer une élection</h1>
         {DONNEES_FICTIVES && (
-          <Bouton leger disabled={enCours} onClick={() => remplacer(exempleTetouan())}>
+          <Bouton leger disabled={enCours} onClick={() => {
+              remplacer(exempleTetouan());
+              setPhotos([]);
+            }}>
             Remplir avec l'exemple de Tétouan
           </Bouton>
         )}
@@ -96,19 +114,28 @@ export default function CreerElection() {
             <legend>Les candidats</legend>
             <p className="secondaire">
               De {MIN_CANDIDATS} à {MAX_CANDIDATS} candidats. Le vote blanc est ajouté tout seul.
+              Cliquez sur le rond pour choisir une photo. Sans photo, ce sont les initiales.
             </p>
-            {candidats.map((_, i) => (
+            {candidats.map((nom, i) => (
               <Champ
                 key={i}
                 nom={`Candidat ${i + 1}`}
                 {...lier("candidats", i)}
+                avant={
+                  <ChoixPhoto
+                    titre={`Photo du candidat ${i + 1}`}
+                    nom={nom}
+                    photo={photos[i]}
+                    onChoisir={(photo) => choisirPhoto(i, photo)}
+                  />
+                }
                 action={
                   candidats.length > MIN_CANDIDATS && (
                     <button
                       type="button"
                       className="lien"
                       aria-label={`Retirer le candidat ${i + 1}`}
-                      onClick={() => remplacer({ ...saisie, candidats: candidats.toSpliced(i, 1) })}
+                      onClick={() => retirerCandidat(i)}
                     >
                       Retirer
                     </button>

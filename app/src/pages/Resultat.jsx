@@ -1,4 +1,5 @@
 import { Link, useOutletContext } from "react-router-dom";
+import Portrait from "../components/Portrait";
 import { ETAPE, NOMS_ETAPES } from "../services/etapes";
 import { preparerResultat } from "../services/resultat";
 import { compter } from "../services/textes";
@@ -54,7 +55,12 @@ function Publie({ election }) {
         <tbody>
           {lignes.map(({ nom, voix, part, pourcentage }) => (
             <tr key={nom}>
-              <th scope="row">{nom}</th>
+              <th scope="row">
+                <span className="candidat">
+                  <Portrait nom={nom} />
+                  {nom}
+                </span>
+              </th>
               <td className="voix-barre" aria-hidden="true">
                 <span>
                   <span style={{ width: `${part * 100}%` }} />

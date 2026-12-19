@@ -267,12 +267,20 @@ a {
   border: 2px solid var(--erreur);
 }
 
+.message--succes {
+  border: 2px solid var(--succes);
+}
+
 .message strong {
   display: block;
 }
 
 .message--erreur strong {
   color: var(--erreur);
+}
+
+.message--succes strong {
+  color: var(--succes);
 }
 
 .suivi {
@@ -535,6 +543,11 @@ a {
   font-weight: 600;
 }
 
+.reussi {
+  color: var(--succes);
+  font-weight: 600;
+}
+
 .choix {
   display: flex;
   flex-wrap: wrap;
@@ -762,6 +775,71 @@ input[type="file"]:disabled + .bouton {
   accent-color: var(--nuit);
 }
 
+/* ---------- Photo d'un candidat ---------- */
+.portrait {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1.5px solid var(--ligne);
+  border-radius: 50%;
+  background: var(--porcelaine);
+  color: var(--ardoise);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  object-fit: cover;
+}
+
+.choix-photo {
+  position: relative;
+  flex: none;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.choix-photo:hover .portrait {
+  border-color: var(--nuit);
+}
+
+.choix-photo:has(:focus-visible) {
+  outline: 3px solid var(--nuit);
+  outline-offset: 3px;
+}
+
+.choix-photo-plus {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--blanc);
+  border-radius: 50%;
+  background: var(--nuit);
+  color: var(--blanc);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* L'erreur de la photo passe sous la ligne */
+.champ-ligne:has(.choix-photo) {
+  flex-wrap: wrap;
+}
+
+.choix-photo ~ .champ-erreur {
+  order: 1;
+  flex-basis: 100%;
+}
+
+.candidat {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
 .avancement {
   display: grid;
   gap: 0.75rem;
@@ -834,6 +912,8 @@ input[type="file"]:disabled + .bouton {
 }
 
 .voix tbody .voix-nombre {
+  padding-left: 0.75rem;
+  white-space: nowrap;
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
@@ -874,6 +954,17 @@ input[type="file"]:disabled + .bouton {
 }
 
 @media (max-width: 520px) {
+  .portrait {
+    width: 36px;
+    height: 36px;
+    font-size: 0.75rem;
+  }
+
+  .voix tbody .voix-barre {
+    width: 35%;
+    padding-inline: 0.5rem 0;
+  }
+
   .etapes {
     grid-template-columns: repeat(2, 1fr);
   }

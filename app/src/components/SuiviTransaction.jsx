@@ -7,7 +7,10 @@ export default function SuiviTransaction({ etat, transaction, reseau, erreur }) 
   if (etat === "erreur") return <MessageErreur code={erreur} />;
 
   return (
-    <div className="message suivi" role="status">
+    <div
+      className={`message suivi ${etat === "confirme" ? "message--succes" : ""}`}
+      role="status"
+    >
       {etat === "enCours" ? (
         <>
           <span className="suivi-rond" aria-hidden="true" />
@@ -19,11 +22,11 @@ export default function SuiviTransaction({ etat, transaction, reseau, erreur }) 
       ) : (
         <>
           <svg className="suivi-coche" viewBox="0 0 22 22" aria-hidden="true">
-            <circle cx="11" cy="11" r="11" fill="var(--nuit)" />
+            <circle cx="11" cy="11" r="11" fill="var(--succes)" />
             <path d="M6 11.5l3.3 3.3L16 8" fill="none" stroke="#fff" strokeWidth="2.2" />
           </svg>
           <span>
-            <strong>Confirmé</strong>
+            <strong>Action réussie</strong>
             {reseau === SEPOLIA && transaction && (
               <a
                 href={`https://sepolia.etherscan.io/tx/${transaction}`}

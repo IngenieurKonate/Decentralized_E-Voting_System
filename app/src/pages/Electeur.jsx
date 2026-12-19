@@ -167,7 +167,7 @@ function Verification() {
         )}
       </div>
       {reponse && !reponse.erreur && (
-        <div className="message" role="status">
+        <div className={`message ${reponse.inscrit ? "message--succes" : ""}`} role="status">
           <strong>{reponse.inscrit ? "Vous êtes inscrit" : "Vous n'êtes pas encore inscrit"}</strong>
           {reponse.inscrit
             ? "Votre empreinte est dans la liste. Gardez votre fichier pour le jour du vote."

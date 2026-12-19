@@ -12,6 +12,7 @@ import Champ from "./Champ";
 import ChoixFichier from "./ChoixFichier";
 import Confirmation from "./Confirmation";
 import MessageErreur from "./MessageErreur";
+import Portrait from "./Portrait";
 import Recu from "./Recu";
 
 // Formulaire de vote, puis reçu
@@ -122,6 +123,7 @@ export default function Vote() {
                 checked={numeroCase === i}
                 onChange={() => setNumeroCase(i)}
               />
+              <Portrait nom={nom} />
               {nom}
             </label>
           ))}
@@ -152,8 +154,11 @@ export default function Vote() {
           onConfirmer={confirmer}
           onAnnuler={() => setAConfirmer(false)}
         >
-          <p>
-            Votre choix : <strong>{election.candidats[numeroCase]}</strong>
+          <p className="candidat">
+            <Portrait nom={election.candidats[numeroCase]} />
+            <span>
+              Votre choix : <strong>{election.candidats[numeroCase]}</strong>
+            </span>
           </p>
           <p>Vous ne pourrez pas le changer ensuite.</p>
         </Confirmation>

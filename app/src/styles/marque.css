@@ -7,9 +7,10 @@
   --brume: #a7a1ba; /* texte secondaire sur fond nuit */
   --blanc: #ffffff;
 
-  /* Deux couleurs ajoutées à la charte */
+  /* Trois couleurs ajoutées à la charte */
   --ligne: #e2deea; /* traits et bordures */
   --erreur: #a8201a; /* erreurs, car le violet y est interdit */
+  --succes: #1f6b3a; /* actions réussies */
 
   --texte: "Mona Sans Variable", system-ui, sans-serif;
   --repere: "Monaspace Neon", ui-monospace, monospace;

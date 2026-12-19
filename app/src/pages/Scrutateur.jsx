@@ -47,7 +47,12 @@ function Avancement({ titre, election, faits }) {
       <ul className="liste-simple">
         {election.scrutateurs.map((adresse, i) => (
           <li key={adresse}>
-            Scrutateur {i + 1} <span>{faits.includes(adresse) ? "✓ Fait" : "En attente"}</span>
+            Scrutateur {i + 1}{" "}
+            {faits.includes(adresse) ? (
+              <span className="reussi">✓ Fait</span>
+            ) : (
+              <span>En attente</span>
+            )}
           </li>
         ))}
       </ul>
