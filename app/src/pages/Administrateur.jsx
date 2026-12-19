@@ -1,0 +1,100 @@
+import { useState } from "react";
+import { Link, useOutletContext } from "react-router-dom";
+import Bouton from "../components/Bouton";
+import Confirmation from "../components/Confirmation";
+import SuiviTransaction from "../components/SuiviTransaction";
+import { actionsAdmin } from "../services/administration";
+import { fermerInscriptions, fermerVote, ouvrirInscriptions } from "../services/elections";
+import { ETAPE } from "../services/etapes";
+import { useAction } from "../services/useAction";
+
+const CONTRAT = { ouvrirInscriptions, fermerInscriptions, fermerVote };
+
+// Les actions définitives demandent une confirmation
+const AVERTISSEMENTS = {
+  fermerInscriptions: ({ nombreInscrits: n }) =>
+    `La liste sera figée avec ${n} ${n > 1 ? "inscrits" : "inscrit"}. Plus personne ne pourra être ajouté.`,
+  fermerVote: ({ nombreVotes: v, nombreInscrits: n }) =>
+    `${v} ${v > 1 ? "votes reçus" : "vote reçu"} sur ${n} ${n > 1 ? "inscrits" : "inscrit"}. Plus personne ne pourra voter.`,
+};
+
+const PROCHAINE_ACTION = {
+  [ETAPE.VALIDATION]: "Deux responsables doivent valider la liste. Le vote s'ouvrira tout seul.",
+  [ETAPE.DEPOUILLEMENT]: "Les scrutateurs doivent envoyer leur part pour ouvrir le total.",
+  [ETAPE.RESULTAT]: "L'élection est terminée. Le résultat est publié.",
+};
+
+export default function Administrateur() {
+  const election = useOutletContext();
+  const { suivi, enCours, lancer } = useAction();
+  const [aConfirmer, setAConfirmer] = useState(null);
+
+  function executer(action) {
+    setAConfirmer(null);
+    lancer(() => CONTRAT[action.nom](election.id));
+  }
+
+  return (
+    <>
+      <title>{`Administrateur · ${election.nom}`}</title>
+      <Link className="retour" to="..">
+        Retour
+      </Link>
+      <div className="pile">
+        <h2>Administrateur</h2>
+        <dl className="infos carte">
+          <div>
+            <dt>Clés des scrutateurs</dt>
+            <dd>
+              {election.nombreCles} / {election.scrutateurs.length}
+            </dd>
+          </div>
+          <div>
+            <dt>Inscrits</dt>
+            <dd>{election.nombreInscrits}</dd>
+          </div>
+          <div>
+            <dt>Validations</dt>
+            <dd>{election.nombreValidations} / 2</dd>
+          </div>
+          <div>
+            <dt>Votes reçus</dt>
+            <dd>{election.nombreVotes}</dd>
+          </div>
+        </dl>
+
+        <div className="carte pile">
+          {PROCHAINE_ACTION[election.etape] && <p>{PROCHAINE_ACTION[election.etape]}</p>}
+          <ul className="liste-actions">
+            {actionsAdmin(election).map((action) => (
+              <li key={action.nom}>
+                <Bouton
+                  raison={action.raison}
+                  disabled={enCours}
+                  onClick={() =>
+                    AVERTISSEMENTS[action.nom] ? setAConfirmer(action) : executer(action)
+                  }
+                >
+                  {action.titre}
+                </Bouton>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <SuiviTransaction {...suivi} />
+      </div>
+
+      {aConfirmer && (
+        <Confirmation
+          titre={`${aConfirmer.titre} ?`}
+          bouton={aConfirmer.titre}
+          onConfirmer={() => executer(aConfirmer)}
+          onAnnuler={() => setAConfirmer(null)}
+        >
+          <p>{AVERTISSEMENTS[aConfirmer.nom](election)}</p>
+          <p>Vous ne pourrez pas revenir en arrière.</p>
+        </Confirmation>
+      )}
+    </>
+  );
+}

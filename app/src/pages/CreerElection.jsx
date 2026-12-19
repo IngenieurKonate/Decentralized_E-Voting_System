@@ -1,0 +1,183 @@
+import { useRef, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import Bouton from "../components/Bouton";
+import Champ from "../components/Champ";
+import SuiviTransaction from "../components/SuiviTransaction";
+import { COMPTE_FICTIF, creerElection, DONNEES_FICTIVES } from "../services/elections";
+import { exempleTetouan } from "../services/exempleTetouan";
+import {
+  MAX_CANDIDATS,
+  MIN_CANDIDATS,
+  SAISIE_VIDE,
+  verifierSaisie,
+  versParametres,
+} from "../services/formulaireElection";
+import { useAction } from "../services/useAction";
+
+export default function CreerElection() {
+  const [saisie, setSaisie] = useState(SAISIE_VIDE);
+  const [erreurs, setErreurs] = useState({});
+  const { suivi, enCours, lancer } = useAction();
+  const formulaire = useRef(null);
+  const naviguer = useNavigate();
+
+  // Nouvelle saisie : les anciennes erreurs ne sont plus à jour, on les efface
+  function remplacer(suivante) {
+    setSaisie(suivante);
+    setErreurs({});
+  }
+
+  // Propriétés d'un champ simple ("nom"), ou d'un champ dans une liste ("candidats", 2)
+  function lier(champ, i) {
+    const dansListe = i !== undefined;
+    return {
+      value: dansListe ? saisie[champ][i] : saisie[champ],
+      erreur: erreurs[dansListe ? `${champ}.${i}` : champ],
+      onChange: ({ target: { value } }) =>
+        remplacer({ ...saisie, [champ]: dansListe ? saisie[champ].with(i, value) : value }),
+    };
+  }
+
+  async function envoyer(evenement) {
+    evenement.preventDefault();
+    const trouvees = verifierSaisie(saisie, COMPTE_FICTIF, Date.now() / 1000);
+    setErreurs(trouvees);
+    if (Object.keys(trouvees).length > 0) {
+      // Après l'affichage des erreurs, on place le curseur sur la première
+      setTimeout(() => formulaire.current?.querySelector('[aria-invalid="true"]')?.focus());
+      return;
+    }
+    const reponse = await lancer(() => creerElection(versParametres(saisie)));
+    if (reponse) naviguer(`/elections/${reponse.id}/admin`);
+  }
+
+  const { candidats, scrutateurs } = saisie;
+  const nombreErreurs = Object.keys(erreurs).length;
+
+  return (
+    <>
+      <title>Créer une élection · Votons</title>
+      <Link className="retour" to="/">
+        Retour
+      </Link>
+      <div className="titre-ligne">
+        <h1>Créer une élection</h1>
+        {DONNEES_FICTIVES && (
+          <Bouton leger disabled={enCours} onClick={() => remplacer(exempleTetouan())}>
+            Remplir avec l'exemple de Tétouan
+          </Bouton>
+        )}
+      </div>
+
+      <form ref={formulaire} className="formulaire" onSubmit={envoyer} noValidate>
+        <fieldset disabled={enCours}>
+          <legend>L'élection</legend>
+          <Champ nom="Nom de l'élection" {...lier("nom")} />
+          <div className="deux-colonnes">
+            <Champ nom="Début du vote" type="datetime-local" {...lier("debutVote")} />
+            <Champ nom="Fin du vote" type="datetime-local" {...lier("finVote")} />
+          </div>
+        </fieldset>
+
+        <fieldset disabled={enCours}>
+          <legend>Les candidats</legend>
+          <p className="secondaire">
+            De {MIN_CANDIDATS} à {MAX_CANDIDATS} candidats. Le vote blanc est ajouté tout seul.
+          </p>
+          {candidats.map((_, i) => (
+            <Champ
+              key={i}
+              nom={`Candidat ${i + 1}`}
+              {...lier("candidats", i)}
+              action={
+                candidats.length > MIN_CANDIDATS && (
+                  <button
+                    type="button"
+                    className="lien"
+                    aria-label={`Retirer le candidat ${i + 1}`}
+                    onClick={() =>
+                      remplacer({ ...saisie, candidats: candidats.toSpliced(i, 1) })
+                    }
+                  >
+                    Retirer
+                  </button>
+                )
+              }
+            />
+          ))}
+          <Bouton
+            leger
+            raison={candidats.length >= MAX_CANDIDATS ? "9 candidats au maximum" : undefined}
+            onClick={() => remplacer({ ...saisie, candidats: [...candidats, ""] })}
+          >
+            Ajouter un candidat
+          </Bouton>
+        </fieldset>
+
+        <fieldset disabled={enCours}>
+          <legend>Les officiels</legend>
+          <p className="secondaire">
+            Collez l'adresse MetaMask de chacun. Elles doivent toutes être différentes, et
+            différentes de la vôtre.
+          </p>
+          <Champ
+            nom="Agent"
+            aide="Il vérifie les cartes d'identité et inscrit les électeurs."
+            adresse
+            {...lier("agent")}
+          />
+          {saisie.responsables.map((_, i) => (
+            <Champ
+              key={i}
+              nom={`Responsable ${i + 1}`}
+              aide={i === 0 ? "Deux responsables sur trois valident la liste." : undefined}
+              adresse
+              {...lier("responsables", i)}
+            />
+          ))}
+          <div className="champ" role="radiogroup" aria-labelledby="nombre-scrutateurs">
+            <strong id="nombre-scrutateurs">Nombre de scrutateurs</strong>
+            <span className="secondaire">
+              Ils ouvrent le total ensemble. Avec trois, personne ne peut l'ouvrir seul.
+            </span>
+            <div className="choix">
+              {[3, 1].map((n) => (
+                <label key={n}>
+                  <input
+                    type="radio"
+                    name="nombre-scrutateurs"
+                    checked={scrutateurs.length === n}
+                    onChange={() =>
+                      remplacer({
+                        ...saisie,
+                        scrutateurs: Array.from({ length: n }, (_, i) => scrutateurs[i] ?? ""),
+                      })
+                    }
+                  />
+                  {n === 1 ? "1, pour un essai" : "3"}
+                </label>
+              ))}
+            </div>
+          </div>
+          {scrutateurs.map((_, i) => (
+            <Champ key={i} nom={`Scrutateur ${i + 1}`} adresse {...lier("scrutateurs", i)} />
+          ))}
+        </fieldset>
+
+        {nombreErreurs > 0 && (
+          <p className="champ-erreur" role="alert">
+            {nombreErreurs === 1
+              ? "Il y a 1 champ à corriger."
+              : `Il y a ${nombreErreurs} champs à corriger.`}
+          </p>
+        )}
+        <SuiviTransaction {...suivi} />
+        <div>
+          <Bouton type="submit" disabled={enCours}>
+            Créer l'élection
+          </Bouton>
+        </div>
+      </form>
+    </>
+  );
+}

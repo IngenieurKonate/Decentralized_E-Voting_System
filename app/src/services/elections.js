@@ -1,23 +1,28 @@
 // Seul point d'accès aux élections pour les pages.
-// Aujourd'hui : fausses données. Plus tard : lectures du contrat, sans changer les pages.
-import { useEffect, useState } from "react";
-import { ELECTIONS } from "./donneesFictives";
+// Aujourd'hui : contrat fictif. Plus tard : vrais contrats, sans changer les pages.
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { ecouter, lireElection, listerElections } from "./contratFictif";
+
+export {
+  COMPTE_FICTIF,
+  creerElection,
+  fermerInscriptions,
+  fermerVote,
+  lireElection,
+  listerElections,
+  ouvrirInscriptions,
+} from "./contratFictif";
 
 export const DONNEES_FICTIVES = true;
 
-export async function listerElections() {
-  return ELECTIONS;
-}
-
-export async function lireElection(id) {
-  const election = ELECTIONS.find((e) => String(e.id) === String(id));
-  if (!election) throw new Error("ElectionInconnue");
-  return election;
-}
+// Augmente à chaque changement, pour relire les données affichées
+let version = 0;
+ecouter(() => version++);
 
 // Lance une lecture et suit son état : { donnees, erreur }, tous deux vides pendant l'attente.
 function useLecture(lire, cle) {
   const [etat, setEtat] = useState({ cle });
+  const versionLue = useSyncExternalStore(ecouter, () => version);
 
   useEffect(() => {
     let actif = true;
@@ -28,8 +33,8 @@ function useLecture(lire, cle) {
     return () => {
       actif = false;
     };
-    // `cle` suffit à savoir s'il faut relire
-  }, [cle]);
+    // `cle` et `versionLue` suffisent à savoir s'il faut relire
+  }, [cle, versionLue]);
 
   // Pendant un changement d'élection, on n'affiche pas l'ancienne
   return etat.cle === cle ? etat : {};
