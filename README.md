@@ -293,10 +293,19 @@ npm run site
 
 Le site s'ouvre à l'adresse http://localhost:5173.
 
-**Lancer les tests du site :**
+**Lancer le relayeur :** copier `relayer/.env.example` vers `relayer/.env`, le remplir, puis :
+
+```bash
+npm run relayeur
+```
+
+Les contrats doivent déjà être déployés : le relayeur lit leur adresse dans `shared/contracts/adresses.json`.
+
+**Lancer les tests :**
 
 ```bash
 npm run site:test
+npm run relayeur:test
 ```
 
 Avant de coder, lire les [règles de travail](CONTRIBUTING.md) : chacun travaille sur sa branche (`circuit`, `blockchain`, `application`) et valide sur `main` quand son code marche.
@@ -328,6 +337,7 @@ Votons/
 │   └── test/              Tests du site
 │
 ├── relayer/               Serveur qui transmet les votes et paie les frais
+│   └── test/              Tests du relayeur, sur une blockchain locale
 │
 ├── shared/                Ce que les parties partagent
 │   ├── crypto/            Calculs communs : empreintes, chiffrement, arbre

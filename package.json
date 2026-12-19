@@ -32,6 +32,8 @@
   "scripts": {
     "site": "vite app",
     "site:build": "vite build app",
-    "site:test": "vitest run --root app"
+    "site:test": "vitest run --root app",
+    "relayeur": "node relayer/serveur.js",
+    "relayeur:test": "vitest run --root relayer"
   }
 }
