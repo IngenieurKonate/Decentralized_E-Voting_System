@@ -1,0 +1,492 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--porcelaine);
+  color: var(--nuit);
+  font-family: var(--texte);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+h1 {
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-weight: 900;
+  font-stretch: 125%;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: 1.5rem;
+  font-weight: 800;
+  font-stretch: 112%;
+  line-height: 1.2;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--nuit);
+  outline-offset: 3px;
+}
+
+/* ---------- Structure ---------- */
+.contenu {
+  width: min(var(--largeur), 100% - 3rem);
+  margin-inline: auto;
+}
+
+.site {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: clip;
+}
+
+.site main {
+  flex: 1;
+  padding-block: 2.5rem 5rem;
+}
+
+.evitement {
+  position: absolute;
+  left: -999px;
+}
+
+.evitement:focus {
+  left: 1rem;
+  top: 1rem;
+  z-index: 10;
+  padding: 0.5rem 1rem;
+  background: var(--blanc);
+}
+
+.exemple {
+  background: var(--nuit);
+  color: var(--porcelaine);
+  font-size: 0.875rem;
+  text-align: center;
+  padding: 0.4rem 1rem;
+}
+
+.entete .contenu {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  padding-block: 1.25rem;
+}
+
+.entete img {
+  display: block;
+  height: 40px;
+  width: auto;
+}
+
+.entete nav {
+  display: flex;
+  gap: 1.75rem;
+}
+
+.entete nav a {
+  padding-block: 0.4rem;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.entete nav a:hover,
+.entete nav a[aria-current="page"] {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+.pied {
+  border-top: 1px solid var(--ligne);
+  padding-block: 1.5rem;
+  color: var(--ardoise);
+  font-size: 0.875rem;
+}
+
+/* ---------- Petits textes ---------- */
+.repere {
+  font-family: var(--repere);
+  font-size: 0.8125rem;
+}
+
+.secondaire {
+  color: var(--ardoise);
+}
+
+.pile {
+  display: grid;
+  gap: 1rem;
+}
+
+.section {
+  margin-top: 3rem;
+}
+
+.carte {
+  background: var(--blanc);
+  border: 1px solid var(--ligne);
+  border-radius: var(--rayon);
+  padding: 1.5rem;
+}
+
+/* ---------- Bouton ---------- */
+.bouton-zone {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.bouton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0.6rem 1.5rem;
+  border: 2px solid var(--nuit);
+  border-radius: 10px;
+  background: var(--nuit);
+  color: var(--porcelaine);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.bouton:hover {
+  background: #2d2547;
+  border-color: #2d2547;
+}
+
+.bouton--leger {
+  background: transparent;
+  color: var(--nuit);
+}
+
+.bouton--leger:hover {
+  background: var(--ligne);
+  border-color: var(--nuit);
+}
+
+.bouton:disabled {
+  background: var(--ligne);
+  border-color: var(--ligne);
+  color: var(--ardoise);
+  cursor: not-allowed;
+}
+
+.bouton-raison {
+  color: var(--ardoise);
+  font-size: 0.9375rem;
+}
+
+/* ---------- Bandeau des étapes ---------- */
+.etapes {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.5rem;
+}
+
+.etape {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  padding: 0.75rem;
+  border-top: 4px solid var(--ligne);
+  color: var(--ardoise);
+  font-size: 0.9375rem;
+}
+
+.etape-numero {
+  font-family: var(--repere);
+  font-size: 0.875rem;
+}
+
+.etape--finie {
+  border-color: var(--nuit);
+  color: var(--nuit);
+}
+
+.etape--actuelle {
+  border-color: var(--nuit);
+  border-radius: 0 0 8px 8px;
+  background: var(--nuit);
+  color: var(--porcelaine);
+  font-weight: 700;
+}
+
+.masque {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Messages ---------- */
+.message {
+  background: var(--blanc);
+  border: 1px solid var(--ligne);
+  border-radius: var(--rayon);
+  padding: 1rem 1.25rem;
+}
+
+.message--erreur {
+  border: 2px solid var(--erreur);
+}
+
+.message strong {
+  display: block;
+}
+
+.message--erreur strong {
+  color: var(--erreur);
+}
+
+.suivi {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.suivi-rond {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border: 3px solid var(--ligne);
+  border-top-color: var(--nuit);
+  border-radius: 50%;
+  animation: tourne 0.9s linear infinite;
+}
+
+.suivi-coche {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+
+@keyframes tourne {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- Accueil ---------- */
+.ouverture {
+  position: relative;
+  padding-block: 3rem 5rem;
+}
+
+.ouverture h1 {
+  font-size: clamp(2.75rem, 6vw, 4.75rem);
+  line-height: 1;
+}
+
+.ouverture h1 span {
+  display: block;
+}
+
+.ouverture h1 .compte {
+  color: var(--violet);
+}
+
+.ouverture-texte {
+  position: relative;
+  z-index: 1;
+  max-width: 46rem;
+  display: grid;
+  gap: 1.75rem;
+  justify-items: start;
+}
+
+.ouverture-texte p {
+  max-width: 33rem;
+  font-size: 1.125rem;
+}
+
+.ouverture-symbole {
+  position: absolute;
+  top: -1rem;
+  right: -11rem;
+  width: 30rem;
+}
+
+.titre-ligne {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.elections {
+  border-top: 2px solid var(--nuit);
+}
+
+.election {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 13rem 15rem;
+  align-items: center;
+  gap: 0.25rem 1.5rem;
+  padding: 1.1rem 0.75rem;
+  border-bottom: 1px solid var(--ligne);
+}
+
+.election:hover {
+  background: var(--blanc);
+}
+
+.election a {
+  font-size: 1.125rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.election:hover a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Toute la ligne est cliquable */
+.election a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.election-dates {
+  color: var(--ardoise);
+  font-size: 0.9375rem;
+  text-align: right;
+}
+
+/* ---------- Page d'une élection ---------- */
+.retour {
+  display: inline-block;
+  margin-bottom: 1rem;
+  color: var(--ardoise);
+}
+
+.tete-election {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.infos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 1.5rem;
+}
+
+.infos dt {
+  color: var(--ardoise);
+  font-size: 0.9375rem;
+}
+
+.infos dd {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.acces {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.acces--officiels {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.acces a {
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+  height: 100%;
+  text-decoration: none;
+  transition: border-color 0.15s;
+}
+
+.acces a:hover {
+  border-color: var(--nuit);
+}
+
+.acces strong {
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+
+@media (max-width: 900px) {
+  .ouverture-symbole {
+    display: none;
+  }
+
+  .etapes {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .election {
+    grid-template-columns: 1fr;
+  }
+
+  .election-dates {
+    text-align: left;
+  }
+
+  .acces,
+  .acces--officiels {
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+
+  .suivi-rond {
+    animation-duration: 3s;
+  }
+}
+
+@media (max-width: 520px) {
+  .etapes {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

@@ -1,0 +1,23 @@
+// Messages affichés pour chaque erreur du contrat (contrat_interface.md, parties 6.7 et 8).
+const MESSAGES = {
+  NonAutorise: "Vous n'avez pas le droit de faire cette action",
+  MauvaiseEtape: "Cette action n'est pas possible maintenant",
+  VoteFerme: "Le vote n'est pas ouvert",
+  VoteEncoreOuvert: "Le vote n'est pas encore terminé",
+  DoubleVote: "Vous avez déjà voté",
+  PreuveInvalide: "La preuve est invalide",
+  DejaFait: "Vous avez déjà fait cette action",
+  DejaInscrit: "Cet électeur est déjà inscrit",
+  ListePleine: "La liste est pleine",
+  ClesManquantes: "Il manque la clé d'un scrutateur",
+  PartsManquantes: "Il manque la part d'un scrutateur",
+  ResultatFaux: "Le résultat proposé est faux",
+  ParametresInvalides: "Vérifiez les informations saisies",
+  DemandeInvalide: "Vérifiez les informations saisies",
+  ReseauIndisponible: "Le réseau ne répond pas. Réessayez dans un instant",
+  ElectionInconnue: "Cette élection n'existe pas",
+};
+
+export function messageErreur(code) {
+  return MESSAGES[code] ?? "Une erreur est survenue. Réessayez";
+}

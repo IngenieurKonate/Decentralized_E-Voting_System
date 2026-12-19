@@ -285,6 +285,14 @@ npm ci
 
 `npm ci` installe toutes les dépendances du projet en une seule fois, aux versions exactes de `package-lock.json`.
 
+**Lancer le site :**
+
+```bash
+npm run site
+```
+
+Le site s'ouvre à l'adresse http://localhost:5173.
+
 Avant de coder, lire les [règles de travail](CONTRIBUTING.md) : chacun travaille sur sa branche (`circuit`, `blockchain`, `application`) et valide sur `main` quand son code marche.
 
 <details>
@@ -305,10 +313,12 @@ Votons/
 │   └── test/              Tests des contrats
 │
 ├── app/                   Site web (React)
+│   ├── public/            Logo et icônes du site
 │   └── src/
 │       ├── pages/         Une page par rôle : admin, agent, électeur...
 │       ├── components/    Éléments réutilisés : boutons, formulaires...
-│       └── services/      Lien avec la preuve, MetaMask et les contrats
+│       ├── services/      Lien avec la preuve, MetaMask et les contrats
+│       └── styles/        Couleurs, polices et mise en page
 │
 ├── relayer/               Serveur qui transmet les votes et paie les frais
 │
@@ -325,6 +335,7 @@ Votons/
 │   ├── PRD.md                    Ce que fait l'application, page par page
 │   ├── contrat_interface.md      Ce que les parties s'échangent
 │   ├── assets/                   Logo et visuels du README
+│   ├── marque/                   Charte de marque (PDF) et logos
 │   └── rapport/                  Rapport final
 │
 ├── package.json           Dépendances, aux versions figées
