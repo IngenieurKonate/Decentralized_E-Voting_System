@@ -22,6 +22,11 @@ const MESSAGES = {
   FichierInvalide: "Ce fichier n'est pas le bon fichier Votons",
   FichierAutreElection: "Ce fichier vient d'une autre élection",
   MauvaiseCle: "Cette clé n'est pas celle que vous avez publiée",
+  // MetaMask
+  MetaMaskAbsent: "MetaMask n'est pas installé dans ce navigateur. Il se trouve sur metamask.io",
+  DemandeRefusee: "Vous avez refusé la demande dans MetaMask",
+  DemandeEnAttente: "Une demande attend déjà votre réponse. Ouvrez MetaMask",
+  ErreurMetaMask: "MetaMask n'a pas pu répondre. Réessayez",
   ElectionInconnue: "Cette élection n'existe pas",
 };
 

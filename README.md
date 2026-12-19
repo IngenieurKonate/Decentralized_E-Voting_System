@@ -291,7 +291,7 @@ npm ci
 npm run site
 ```
 
-Le site s'ouvre à l'adresse http://localhost:5173.
+Le site s'ouvre à l'adresse http://localhost:5173. Il travaille sur Sepolia. Pour la blockchain locale, copier `app/.env.example` vers `app/.env`.
 
 **Lancer le relayeur :** copier `relayer/.env.example` vers `relayer/.env`, le remplir, puis :
 

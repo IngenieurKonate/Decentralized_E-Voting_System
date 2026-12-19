@@ -644,6 +644,20 @@ h3 {
   font: inherit;
 }
 
+.choix-compte {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.25rem;
+  color: var(--ardoise);
+  font-size: 0.9375rem;
+}
+
+.lien:disabled {
+  color: var(--ardoise);
+  cursor: wait;
+}
+
 .grand-nombre {
   font-size: 1.25rem;
   font-weight: 800;

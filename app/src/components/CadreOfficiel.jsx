@@ -1,7 +1,9 @@
 import { useEffect } from "react";
 import { Link, useOutletContext } from "react-router-dom";
-import { useCompte, utiliserCompte } from "../services/compte";
+import { useSession, utiliserCompte } from "../services/compte";
 import { comptesDuRole, OFFICIELS } from "../services/roles";
+import ChoixCompte from "./ChoixCompte";
+import ComptePret from "./ComptePret";
 
 const SANS_ROLE = "0x000000000000000000000000000000000000dEaD";
 
@@ -9,15 +11,15 @@ const SANS_ROLE = "0x000000000000000000000000000000000000dEaD";
 // Sans le bon rôle, aucune action ne s'affiche. La vraie protection est dans le contrat.
 export default function CadreOfficiel({ chemin, children }) {
   const election = useOutletContext();
-  const compte = useCompte();
+  const { mode, compte } = useSession();
   const { nom } = OFFICIELS.find((role) => role.chemin === chemin);
   const autorises = comptesDuRole(election, chemin);
   const comptes = listerComptes(election);
 
-  // En arrivant sur la page, on prend un compte qui a le bon rôle
+  // En mode essai, on arrive sur la page avec un compte qui a le bon rôle
   useEffect(() => {
-    if (!autorises.includes(compte)) utiliserCompte(autorises[0]);
-  }, [election.id, chemin]);
+    if (mode === "essai" && !autorises.includes(compte)) utiliserCompte(autorises[0]);
+  }, [election.id, chemin, mode]);
 
   return (
     <>
@@ -28,32 +30,36 @@ export default function CadreOfficiel({ chemin, children }) {
       <div className="pile">
         <div className="titre-ligne titre-ligne--compte">
           <h2>{nom}</h2>
-          <label className="compte-essai">
-            <span>Compte d'essai</span>
-            <select
-              value={comptes.some(([, adresse]) => adresse === compte) ? compte : SANS_ROLE}
-              onChange={({ target }) => utiliserCompte(target.value)}
-            >
-              {comptes.map(([titre, adresse]) => (
-                <option key={adresse} value={adresse}>
-                  {titre}
-                </option>
-              ))}
-              <option value={SANS_ROLE}>Sans rôle</option>
-            </select>
-          </label>
+          <ChoixCompte>
+            <label className="compte-essai">
+              <span>Compte d'essai</span>
+              <select
+                value={comptes.some(([, adresse]) => adresse === compte) ? compte : SANS_ROLE}
+                onChange={({ target }) => utiliserCompte(target.value)}
+              >
+                {comptes.map(([titre, adresse]) => (
+                  <option key={adresse} value={adresse}>
+                    {titre}
+                  </option>
+                ))}
+                <option value={SANS_ROLE}>Sans rôle</option>
+              </select>
+            </label>
+          </ChoixCompte>
         </div>
-        {autorises.includes(compte) ? (
-          // Changer de compte vide les champs et les messages du précédent
-          <div key={compte} className="pile">
-            {children}
-          </div>
-        ) : (
-          <div className="message">
-            <strong>Ce compte n'a pas le bon rôle</strong>
-            Cette page est réservée au rôle « {nom} » de cette élection.
-          </div>
-        )}
+        <ComptePret>
+          {autorises.includes(compte) ? (
+            // Changer de compte vide les champs et les messages du précédent
+            <div key={compte} className="pile">
+              {children}
+            </div>
+          ) : (
+            <div className="message">
+              <strong>Ce compte n'a pas le bon rôle</strong>
+              Cette page est réservée au rôle « {nom} » de cette élection.
+            </div>
+          )}
+        </ComptePret>
       </div>
     </>
   );

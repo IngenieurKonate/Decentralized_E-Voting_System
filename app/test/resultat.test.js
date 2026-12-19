@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { preparerResultat } from "../src/services/resultat";
-import { abreger, compter } from "../src/services/textes";
+import { abreger, abregerAdresse, compter } from "../src/services/textes";
 
 const CANDIDATS = ["Yassine A.", "Salma T.", "Omar B.", "Vote blanc"];
 const preparer = (...resultat) => preparerResultat({ candidats: CANDIDATS, resultat });
@@ -45,6 +45,7 @@ describe("preparerResultat", () => {
 test("abreger garde le début et la fin", () => {
   expect(abreger("821312345678904471")).toBe("8213...4471");
   expect(abreger("12345")).toBe("12345");
+  expect(abregerAdresse("0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed")).toBe("0x5aAeb...BeAed");
 });
 
 test("compter met le pluriel à partir de 2", () => {

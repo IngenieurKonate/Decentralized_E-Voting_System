@@ -1,6 +1,5 @@
+import { SEPOLIA } from "../services/reseaux";
 import MessageErreur from "./MessageErreur";
-
-const SEPOLIA = 11155111;
 
 // `etat` vaut "enCours", "confirme" ou "erreur". Sans état, rien ne s'affiche.
 export default function SuiviTransaction({ etat, transaction, reseau, erreur }) {

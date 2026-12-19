@@ -11,7 +11,7 @@ const SEUIL_RESPONSABLES = 2;
 const MEMOIRE = "votons-elections-fictives";
 const stockage = typeof window === "undefined" ? null : window.sessionStorage;
 
-// Compte qui crée les élections tant que MetaMask n'est pas branché
+// Compte qui crée les élections en mode essai
 export const COMPTE_FICTIF = "0x00000000000000000000000000000000000AD314";
 
 let elections = JSON.parse(stockage?.getItem(MEMOIRE) ?? "null") ?? creerElectionsFictives();
@@ -49,7 +49,7 @@ export async function lireElection(id) {
 export async function creerElection(parametres) {
   await attente();
   const id = elections.length + 1;
-  const election = { ...creerDonnees(id, parametres), admin: COMPTE_FICTIF };
+  const election = { ...creerDonnees(id, parametres), admin: compteActif() ?? COMPTE_FICTIF };
   return { id, transaction: enregistrer([...elections, election]) };
 }
 

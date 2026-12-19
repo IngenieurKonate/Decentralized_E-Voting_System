@@ -1,8 +1,11 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Bouton from "../components/Bouton";
 import Champ from "../components/Champ";
+import ChoixCompte from "../components/ChoixCompte";
+import ComptePret from "../components/ComptePret";
 import SuiviTransaction from "../components/SuiviTransaction";
+import { useSession, utiliserCompte } from "../services/compte";
 import { COMPTE_FICTIF, creerElection, DONNEES_FICTIVES } from "../services/elections";
 import { exempleTetouan } from "../services/exempleTetouan";
 import {
@@ -20,6 +23,12 @@ export default function CreerElection() {
   const { suivi, enCours, lancer } = useAction();
   const formulaire = useRef(null);
   const naviguer = useNavigate();
+  const { mode, compte } = useSession();
+
+  // En mode essai, c'est toujours le même compte qui crée les élections
+  useEffect(() => {
+    if (mode === "essai") utiliserCompte(COMPTE_FICTIF);
+  }, [mode]);
 
   // Nouvelle saisie : les anciennes erreurs ne sont plus à jour, on les efface
   function remplacer(suivante) {
@@ -40,7 +49,7 @@ export default function CreerElection() {
 
   async function envoyer(evenement) {
     evenement.preventDefault();
-    const trouvees = verifierSaisie(saisie, COMPTE_FICTIF, Date.now() / 1000);
+    const trouvees = verifierSaisie(saisie, compte, Date.now() / 1000);
     setErreurs(trouvees);
     if (Object.keys(trouvees).length > 0) {
       // Après l'affichage des erreurs, on place le curseur sur la première
@@ -68,116 +77,119 @@ export default function CreerElection() {
           </Bouton>
         )}
       </div>
+      <ChoixCompte>
+        <span>Compte d'essai : Admin</span>
+      </ChoixCompte>
 
-      <form ref={formulaire} className="formulaire" onSubmit={envoyer} noValidate>
-        <fieldset disabled={enCours}>
-          <legend>L'élection</legend>
-          <Champ nom="Nom de l'élection" {...lier("nom")} />
-          <div className="deux-colonnes">
-            <Champ nom="Début du vote" type="datetime-local" {...lier("debutVote")} />
-            <Champ nom="Fin du vote" type="datetime-local" {...lier("finVote")} />
-          </div>
-        </fieldset>
-
-        <fieldset disabled={enCours}>
-          <legend>Les candidats</legend>
-          <p className="secondaire">
-            De {MIN_CANDIDATS} à {MAX_CANDIDATS} candidats. Le vote blanc est ajouté tout seul.
-          </p>
-          {candidats.map((_, i) => (
-            <Champ
-              key={i}
-              nom={`Candidat ${i + 1}`}
-              {...lier("candidats", i)}
-              action={
-                candidats.length > MIN_CANDIDATS && (
-                  <button
-                    type="button"
-                    className="lien"
-                    aria-label={`Retirer le candidat ${i + 1}`}
-                    onClick={() =>
-                      remplacer({ ...saisie, candidats: candidats.toSpliced(i, 1) })
-                    }
-                  >
-                    Retirer
-                  </button>
-                )
-              }
-            />
-          ))}
-          <Bouton
-            leger
-            raison={candidats.length >= MAX_CANDIDATS ? "9 candidats au maximum" : undefined}
-            onClick={() => remplacer({ ...saisie, candidats: [...candidats, ""] })}
-          >
-            Ajouter un candidat
-          </Bouton>
-        </fieldset>
-
-        <fieldset disabled={enCours}>
-          <legend>Les officiels</legend>
-          <p className="secondaire">
-            Collez l'adresse MetaMask de chacun. Elles doivent toutes être différentes, et
-            différentes de la vôtre.
-          </p>
-          <Champ
-            nom="Agent"
-            aide="Il vérifie les cartes d'identité et inscrit les électeurs."
-            adresse
-            {...lier("agent")}
-          />
-          {saisie.responsables.map((_, i) => (
-            <Champ
-              key={i}
-              nom={`Responsable ${i + 1}`}
-              aide={i === 0 ? "Deux responsables sur trois valident la liste." : undefined}
-              adresse
-              {...lier("responsables", i)}
-            />
-          ))}
-          <div className="champ" role="radiogroup" aria-labelledby="nombre-scrutateurs">
-            <strong id="nombre-scrutateurs">Nombre de scrutateurs</strong>
-            <span className="secondaire">
-              Ils ouvrent le total ensemble. Avec trois, personne ne peut l'ouvrir seul.
-            </span>
-            <div className="choix">
-              {[3, 1].map((n) => (
-                <label key={n}>
-                  <input
-                    type="radio"
-                    name="nombre-scrutateurs"
-                    checked={scrutateurs.length === n}
-                    onChange={() =>
-                      remplacer({
-                        ...saisie,
-                        scrutateurs: Array.from({ length: n }, (_, i) => scrutateurs[i] ?? ""),
-                      })
-                    }
-                  />
-                  {n === 1 ? "1, pour un essai" : "3"}
-                </label>
-              ))}
+      <ComptePret>
+        <form ref={formulaire} className="formulaire" onSubmit={envoyer} noValidate>
+          <fieldset disabled={enCours}>
+            <legend>L'élection</legend>
+            <Champ nom="Nom de l'élection" {...lier("nom")} />
+            <div className="deux-colonnes">
+              <Champ nom="Début du vote" type="datetime-local" {...lier("debutVote")} />
+              <Champ nom="Fin du vote" type="datetime-local" {...lier("finVote")} />
             </div>
-          </div>
-          {scrutateurs.map((_, i) => (
-            <Champ key={i} nom={`Scrutateur ${i + 1}`} adresse {...lier("scrutateurs", i)} />
-          ))}
-        </fieldset>
+          </fieldset>
 
-        {nombreErreurs > 0 && (
-          <p className="champ-erreur" role="alert">
-            {nombreErreurs === 1
-              ? "Il y a 1 champ à corriger."
-              : `Il y a ${nombreErreurs} champs à corriger.`}
-          </p>
-        )}
-        <SuiviTransaction {...suivi} />
-        <div>
-          <Bouton type="submit" disabled={enCours}>
-            Créer l'élection
-          </Bouton>
-        </div>
-      </form>
+          <fieldset disabled={enCours}>
+            <legend>Les candidats</legend>
+            <p className="secondaire">
+              De {MIN_CANDIDATS} à {MAX_CANDIDATS} candidats. Le vote blanc est ajouté tout seul.
+            </p>
+            {candidats.map((_, i) => (
+              <Champ
+                key={i}
+                nom={`Candidat ${i + 1}`}
+                {...lier("candidats", i)}
+                action={
+                  candidats.length > MIN_CANDIDATS && (
+                    <button
+                      type="button"
+                      className="lien"
+                      aria-label={`Retirer le candidat ${i + 1}`}
+                      onClick={() => remplacer({ ...saisie, candidats: candidats.toSpliced(i, 1) })}
+                    >
+                      Retirer
+                    </button>
+                  )
+                }
+              />
+            ))}
+            <Bouton
+              leger
+              raison={candidats.length >= MAX_CANDIDATS ? "9 candidats au maximum" : undefined}
+              onClick={() => remplacer({ ...saisie, candidats: [...candidats, ""] })}
+            >
+              Ajouter un candidat
+            </Bouton>
+          </fieldset>
+
+          <fieldset disabled={enCours}>
+            <legend>Les officiels</legend>
+            <p className="secondaire">
+              Collez l'adresse MetaMask de chacun. Elles doivent toutes être différentes, et
+              différentes de la vôtre.
+            </p>
+            <Champ
+              nom="Agent"
+              aide="Il vérifie les cartes d'identité et inscrit les électeurs."
+              adresse
+              {...lier("agent")}
+            />
+            {saisie.responsables.map((_, i) => (
+              <Champ
+                key={i}
+                nom={`Responsable ${i + 1}`}
+                aide={i === 0 ? "Deux responsables sur trois valident la liste." : undefined}
+                adresse
+                {...lier("responsables", i)}
+              />
+            ))}
+            <div className="champ" role="radiogroup" aria-labelledby="nombre-scrutateurs">
+              <strong id="nombre-scrutateurs">Nombre de scrutateurs</strong>
+              <span className="secondaire">
+                Ils ouvrent le total ensemble. Avec trois, personne ne peut l'ouvrir seul.
+              </span>
+              <div className="choix">
+                {[3, 1].map((n) => (
+                  <label key={n}>
+                    <input
+                      type="radio"
+                      name="nombre-scrutateurs"
+                      checked={scrutateurs.length === n}
+                      onChange={() =>
+                        remplacer({
+                          ...saisie,
+                          scrutateurs: Array.from({ length: n }, (_, i) => scrutateurs[i] ?? ""),
+                        })
+                      }
+                    />
+                    {n === 1 ? "1, pour un essai" : "3"}
+                  </label>
+                ))}
+              </div>
+            </div>
+            {scrutateurs.map((_, i) => (
+              <Champ key={i} nom={`Scrutateur ${i + 1}`} adresse {...lier("scrutateurs", i)} />
+            ))}
+          </fieldset>
+
+          {nombreErreurs > 0 && (
+            <p className="champ-erreur" role="alert">
+              {nombreErreurs === 1
+                ? "Il y a 1 champ à corriger."
+                : `Il y a ${nombreErreurs} champs à corriger.`}
+            </p>
+          )}
+          <SuiviTransaction {...suivi} />
+          <div>
+            <Bouton type="submit" disabled={enCours}>
+              Créer l'élection
+            </Bouton>
+          </div>
+        </form>
+      </ComptePret>
     </>
   );
 }
