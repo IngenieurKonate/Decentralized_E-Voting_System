@@ -293,6 +293,12 @@ npm run site
 
 Le site s'ouvre à l'adresse http://localhost:5173.
 
+**Lancer les tests du site :**
+
+```bash
+npm run site:test
+```
+
 Avant de coder, lire les [règles de travail](CONTRIBUTING.md) : chacun travaille sur sa branche (`circuit`, `blockchain`, `application`) et valide sur `main` quand son code marche.
 
 <details>
@@ -314,11 +320,12 @@ Votons/
 │
 ├── app/                   Site web (React)
 │   ├── public/            Logo et icônes du site
-│   └── src/
-│       ├── pages/         Une page par rôle : admin, agent, électeur...
-│       ├── components/    Éléments réutilisés : boutons, formulaires...
-│       ├── services/      Lien avec la preuve, MetaMask et les contrats
-│       └── styles/        Couleurs, polices et mise en page
+│   ├── src/
+│   │   ├── pages/         Une page par rôle : admin, agent, électeur...
+│   │   ├── components/    Éléments réutilisés : boutons, formulaires...
+│   │   ├── services/      Lien avec la preuve, MetaMask et les contrats
+│   │   └── styles/        Couleurs, polices et mise en page
+│   └── test/              Tests du site
 │
 ├── relayer/               Serveur qui transmet les votes et paie les frais
 │
