@@ -15,6 +15,13 @@ const MESSAGES = {
   ParametresInvalides: "Vérifiez les informations saisies",
   DemandeInvalide: "Vérifiez les informations saisies",
   ReseauIndisponible: "Le réseau ne répond pas. Réessayez dans un instant",
+  // Erreurs trouvées par le site, avant tout envoi
+  CnieInvalide: "Le numéro de CNIE contient seulement des lettres et des chiffres",
+  CodeInvalide: "Ce code d'inscription n'est pas valide",
+  NonInscrit: "Ce fichier et ce numéro ne correspondent à aucun inscrit",
+  FichierInvalide: "Ce fichier n'est pas le bon fichier Votons",
+  FichierAutreElection: "Ce fichier vient d'une autre élection",
+  MauvaiseCle: "Cette clé n'est pas celle que vous avez publiée",
   ElectionInconnue: "Cette élection n'existe pas",
 };
 

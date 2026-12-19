@@ -12,6 +12,15 @@ export const PUBLIC = [
   },
 ];
 
+// Adresses qui ont ce rôle dans l'élection
+export const comptesDuRole = (election, chemin) =>
+  ({
+    admin: [election.admin],
+    agent: [election.agent],
+    responsable: election.responsables,
+    scrutateur: election.scrutateurs,
+  })[chemin];
+
 export const OFFICIELS = [
   {
     chemin: "admin",

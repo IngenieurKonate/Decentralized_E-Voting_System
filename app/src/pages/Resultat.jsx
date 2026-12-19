@@ -1,0 +1,74 @@
+import { Link, useOutletContext } from "react-router-dom";
+import { ETAPE, NOMS_ETAPES } from "../services/etapes";
+import { preparerResultat } from "../services/resultat";
+import { compter } from "../services/textes";
+
+const LISTE = new Intl.ListFormat("fr-FR");
+
+export default function Resultat() {
+  const election = useOutletContext();
+
+  return (
+    <>
+      <title>{`Résultat · ${election.nom}`}</title>
+      <Link className="retour" to="..">
+        Retour
+      </Link>
+      {election.etape === ETAPE.RESULTAT ? (
+        <Publie election={election} />
+      ) : (
+        <div className="pile">
+          <h2>Résultat</h2>
+          <div className="message">
+            <strong>Le résultat n'est pas encore publié</strong>
+            L'élection est à l'étape {NOMS_ETAPES[election.etape]}, avec{" "}
+            {compter(election.nombreVotes, "vote")} pour le moment. Personne ne peut voir de
+            résultat avant la fin.
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+function Publie({ election }) {
+  const { total, lignes, enTete } = preparerResultat(election);
+
+  let phrase = `${enTete[0]} arrive en tête`;
+  if (enTete.length === 0) phrase = "Aucun candidat n'a reçu de voix";
+  if (enTete.length > 1) phrase = `Égalité entre ${LISTE.format(enTete)} : pas de gagnant`;
+
+  return (
+    <div className="carte pile">
+      <h2>Résultat publié</h2>
+      <p className="grand-nombre">{phrase}</p>
+      <table className="voix">
+        <thead className="masque">
+          <tr>
+            <th>Candidat</th>
+            <td />
+            <th>Voix</th>
+            <th>Pourcentage</th>
+          </tr>
+        </thead>
+        <tbody>
+          {lignes.map(({ nom, voix, part, pourcentage }) => (
+            <tr key={nom}>
+              <th scope="row">{nom}</th>
+              <td className="voix-barre" aria-hidden="true">
+                <span>
+                  <span style={{ width: `${part * 100}%` }} />
+                </span>
+              </td>
+              <td className="voix-nombre">{voix}</td>
+              <td className="voix-nombre">{pourcentage}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="secondaire">
+        {compter(total, "vote")} sur {compter(election.nombreInscrits, "inscrit")}.
+      </p>
+    </div>
+  );
+}

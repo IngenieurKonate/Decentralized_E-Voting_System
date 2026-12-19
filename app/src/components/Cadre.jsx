@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
-import { DONNEES_FICTIVES } from "../services/elections";
+import { DONNEES_FICTIVES, recommencer } from "../services/elections";
 
 // Ce qui entoure toutes les pages : en-tête, contenu, pied de page.
 export default function Cadre() {
@@ -16,7 +16,12 @@ export default function Cadre() {
         Aller au contenu
       </a>
       {DONNEES_FICTIVES && (
-        <p className="exemple">Version en construction : les élections affichées sont inventées.</p>
+        <p className="exemple">
+          Version en construction : les élections et les votes sont des essais.
+          <button type="button" onClick={recommencer}>
+            Revenir au départ
+          </button>
+        </p>
       )}
       <header className="entete">
         <div className="contenu">

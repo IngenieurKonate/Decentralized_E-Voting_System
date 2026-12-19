@@ -1,21 +1,23 @@
 import { useState } from "react";
-import { Link, useOutletContext } from "react-router-dom";
+import { useOutletContext } from "react-router-dom";
 import Bouton from "../components/Bouton";
+import CadreOfficiel from "../components/CadreOfficiel";
 import Confirmation from "../components/Confirmation";
 import SuiviTransaction from "../components/SuiviTransaction";
 import { actionsAdmin } from "../services/administration";
 import { fermerInscriptions, fermerVote, ouvrirInscriptions } from "../services/elections";
 import { ETAPE } from "../services/etapes";
+import { compter } from "../services/textes";
 import { useAction } from "../services/useAction";
 
 const CONTRAT = { ouvrirInscriptions, fermerInscriptions, fermerVote };
 
 // Les actions définitives demandent une confirmation
 const AVERTISSEMENTS = {
-  fermerInscriptions: ({ nombreInscrits: n }) =>
-    `La liste sera figée avec ${n} ${n > 1 ? "inscrits" : "inscrit"}. Plus personne ne pourra être ajouté.`,
-  fermerVote: ({ nombreVotes: v, nombreInscrits: n }) =>
-    `${v} ${v > 1 ? "votes reçus" : "vote reçu"} sur ${n} ${n > 1 ? "inscrits" : "inscrit"}. Plus personne ne pourra voter.`,
+  fermerInscriptions: (e) =>
+    `La liste sera figée avec ${compter(e.nombreInscrits, "inscrit")}. Plus personne ne pourra être ajouté.`,
+  fermerVote: (e) =>
+    `${compter(e.nombreVotes, "vote")} sur ${compter(e.nombreInscrits, "inscrit")}. Plus personne ne pourra voter.`,
 };
 
 const PROCHAINE_ACTION = {
@@ -36,12 +38,7 @@ export default function Administrateur() {
 
   return (
     <>
-      <title>{`Administrateur · ${election.nom}`}</title>
-      <Link className="retour" to="..">
-        Retour
-      </Link>
-      <div className="pile">
-        <h2>Administrateur</h2>
+      <CadreOfficiel chemin="admin">
         <dl className="infos carte">
           <div>
             <dt>Clés des scrutateurs</dt>
@@ -82,7 +79,7 @@ export default function Administrateur() {
           </ul>
         </div>
         <SuiviTransaction {...suivi} />
-      </div>
+      </CadreOfficiel>
 
       {aConfirmer && (
         <Confirmation

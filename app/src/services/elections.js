@@ -6,11 +6,19 @@ import { ecouter, lireElection, listerElections } from "./contratFictif";
 export {
   COMPTE_FICTIF,
   creerElection,
+  deposerPart,
+  envoyerVote,
   fermerInscriptions,
   fermerVote,
+  inscrire,
   lireElection,
+  lireTotaux,
   listerElections,
   ouvrirInscriptions,
+  publierCle,
+  publierResultat,
+  recommencer,
+  validerListe,
 } from "./contratFictif";
 
 export const DONNEES_FICTIVES = true;
